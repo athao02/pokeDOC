@@ -1,0 +1,353 @@
+:root {
+  --red: #e63232;
+  --yellow: #c9a800;
+  --blue: #3b6bb5;
+  --dark: #ffffff;
+  --mid: #f4f4f4;
+  --card: #ffffff;
+  --border: #dcdcdc;
+  --text: #111111;
+  --muted: #555;
+  --green: #16a34a;
+  --orange: #ea6c00;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(255,255,255,.95);
+  border-bottom: 2px solid var(--red);
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: .9rem 2rem;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+
+nav .logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+nav a {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: color .2s;
+}
+nav a:hover { color: var(--red); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 60%, rgba(230,50,50,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(59,107,181,.06) 0%, transparent 60%);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--red);
+  border: 1px solid var(--red);
+  padding: .3rem .9rem;
+  margin-bottom: 2rem;
+  display: inline-block;
+  animation: fadeUp .6s ease both;
+}
+
+.hero h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(18px, 4vw, 40px);
+  line-height: 1.5;
+  color: #000;
+  margin-bottom: 1.5rem;
+  animation: fadeUp .6s .1s ease both;
+}
+
+.hero h1 span { color: var(--red); }
+
+.hero p {
+  max-width: 560px;
+  color: var(--muted);
+  font-size: 15px;
+  animation: fadeUp .6s .2s ease both;
+  margin-bottom: 3rem;
+}
+
+.file-pills {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp .6s .3s ease both;
+}
+
+.pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: .4rem 1rem;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.pill-html { background: rgba(201,168,0,.1); color: var(--yellow); border: 1px solid rgba(201,168,0,.3); }
+.pill-css  { background: rgba(59,107,181,.1); color: var(--blue);   border: 1px solid rgba(59,107,181,.3); }
+.pill-js   { background: rgba(22,163,74,.1);  color: var(--green);  border: 1px solid rgba(22,163,74,.25); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTION LAYOUT ── */
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 2rem 6rem;
+}
+
+section { padding: 5rem 0 2rem; }
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--red);
+  margin-bottom: .75rem;
+}
+
+h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(13px, 2vw, 18px);
+  color: #000;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+h3 {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--yellow);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 2rem 0 .75rem;
+}
+
+p { color: var(--text); margin-bottom: 1rem; }
+
+/* ── CARDS ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.card:hover { border-color: var(--red); }
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.card:hover::before { opacity: 1; }
+
+.card-icon { font-size: 28px; margin-bottom: .75rem; display: block; }
+.card-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #000;
+  margin-bottom: .5rem;
+}
+.card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* ── CODE BLOCKS ── */
+pre {
+  background: #f5f5f5;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #1a1a1a;
+}
+
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  background: rgba(0,0,0,.06);
+  padding: .1em .4em;
+  border-radius: 2px;
+  color: var(--yellow);
+}
+
+/* ── LAYER TABLE ── */
+.layer-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+.layer-table th {
+  background: rgba(230,50,50,.08);
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: .75rem 1rem;
+  text-align: left;
+  border-bottom: 2px solid var(--red);
+}
+.layer-table td {
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text);
+}
+.layer-table tr:hover td { background: rgba(0,0,0,.02); }
+.z-badge {
+  display: inline-block;
+  background: rgba(59,107,181,.1);
+  color: var(--blue);
+  padding: .1em .5em;
+  border: 1px solid rgba(59,107,181,.3);
+}
+
+/* ── FUNCTION DOCS ── */
+.fn-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+.fn-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,.02);
+}
+.fn-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--green);
+}
+.fn-type {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: .2em .6em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.fn-async { background: rgba(234,108,0,.1);  color: var(--orange); border: 1px solid rgba(234,108,0,.3); }
+.fn-sync  { background: rgba(22,163,74,.1);  color: var(--green);  border: 1px solid rgba(22,163,74,.25); }
+.fn-body  { padding: 1rem 1.25rem; font-size: 13px; color: var(--muted); }
+
+/* ── FORMULA BLOCK ── */
+.formula {
+  background: rgba(201,168,0,.06);
+  border: 1px solid rgba(201,168,0,.2);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--yellow);
+}
+.formula .comment { color: var(--muted); }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left: 3px solid;
+  padding: .9rem 1.25rem;
+  margin: 1.25rem 0;
+  font-size: 13px;
+}
+.callout-warn { border-color: var(--orange); background: rgba(234,108,0,.07); color: #6b2d00; }
+.callout-info { border-color: var(--blue);   background: rgba(59,107,181,.07); color: #1e3a6e; }
+.callout-tip  { border-color: var(--green);  background: rgba(22,163,74,.07);  color: #14532d; }
+
+/* ── DIVIDER ── */
+hr { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.flow-node {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: .5rem .9rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+}
+.flow-arrow { color: var(--red); font-size: 18px; font-weight: bold; }
+.flow-node.active { border-color: var(--red);    color: var(--red); }
+.flow-node.data   { border-color: var(--yellow); color: var(--yellow); }
+.flow-node.ui     { border-color: var(--green);  color: var(--green); }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+footer span { color: var(--red); }

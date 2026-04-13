@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokémon Battle Simulator — Technical Documentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo">PokéBattle<br>Simulator</div>
+  <a href="#architecture">Architecture</a>
+  <a href="#html">HTML</a>
+  <a href="#css">CSS</a>
+  <a href="#js">JavaScript</a>
+  <a href="#tradeoffs">Trade-offs</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-badge">Technical Documentation</span>
+  <h1>Pokémon Battle<br><span>Simulator</span></h1>
+  <p>A full breakdown of how three files — HTML, CSS, and vanilla JavaScript — combine to recreate a faithful Gen 3 battle engine powered by live PokéAPI data.</p>
+  <div class="file-pills">
+    <span class="pill pill-html">poke.html</span>
+    <span class="pill pill-css">style.css</span>
+    <span class="pill pill-js">Luc.js</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="section-label">01 — Overview</div>
+    <h2>Architecture</h2>
+    <p>The simulator is a <strong>single-page application (SPA)</strong> with no build step, no framework, and no bundler. Everything runs in the browser using three plain files. State is stored in two module-level variables and the DOM is updated imperatively.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">🏗️</span>
+        <div class="card-title">poke.html</div>
+        <p>Declares the DOM skeleton — battle stage, stat cards, textbox, move menu, and two modal overlays (Pokédex picker + run screen).</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🎨</span>
+        <div class="card-title">style.css</div>
+        <p>Handles all positioning, theming, responsive sizing via <code>clamp()</code>, z-index layering, and modal transitions.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⚡</span>
+        <div class="card-title">Luc.js</div>
+        <p>Contains every behavior: API calls, damage formula, turn logic, UI updates, Pokédex loader, and audio playback on run.</p>
+      </div>
+    </div>
+
+    <h3>Data Flow</h3>
+    <div class="flow">
+      <div class="flow-node data">PokéAPI</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node active">getPokemon()</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node active">player / enemy</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node ui">updateUI()</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node ui">DOM</div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- HTML -->
+  <section id="html">
+    <div class="section-label">02 — HTML</div>
+    <h2>Markup Structure</h2>
+    <p>The HTML file is intentionally thin — it defines IDs for every dynamic element and delegates all behavior to JavaScript.</p>
+
+    <h3>Z-Index Layering</h3>
+    <table class="layer-table">
+      <thead>
+        <tr><th>z-index</th><th>Element</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="z-badge">0</span></td><td><code>.battle-container::before</code></td><td>Battlefield background image (CSS pseudo-element)</td></tr>
+        <tr><td><span class="z-badge">1</span></td><td><code>.sprite</code></td><td>Pokémon sprites — sit in front of background</td></tr>
+        <tr><td><span class="z-badge">2</span></td><td><code>.pokemon-box</code></td><td>Stat cards (name, HP bar, stats)</td></tr>
+        <tr><td><span class="z-badge">3</span></td><td><code>.textbox</code></td><td>Battle log and move menu anchored to bottom</td></tr>
+        <tr><td><span class="z-badge">100</span></td><td><code>.picker-overlay</code></td><td>Pokédex modal — covers everything</td></tr>
+        <tr><td><span class="z-badge">999</span></td><td><code>.run-overlay</code></td><td>Full-screen "you ran away" image</td></tr>
+        <tr><td><span class="z-badge">1000</span></td><td><code>.run-caption</code></td><td>Caption rendered above the run image</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sprite Placement Decision</h3>
+    <p>The enemy sprite sits <em>inside</em> its <code>.pokemon-box</code> div, but the player sprite is a <em>sibling</em> element placed separately. This is intentional — the back sprite needs to occupy a different screen region than the player stat card, mimicking the original Game Boy layout.</p>
+
+    <div class="callout callout-warn">
+      <strong>Missing:</strong> No <code>&lt;meta name="viewport"&gt;</code> tag — the simulator will not scale correctly on mobile devices.
+    </div>
+
+    <h3>Modal Strategy</h3>
+    <p>Both overlays (<code>#pickerOverlay</code>, <code>#runOverlay</code>) are always present in the DOM, toggled via <code>style.display</code>. An alternative approach using the native <code>&lt;dialog&gt;</code> element would provide focus trapping and accessibility for free.</p>
+
+    <h3>Script Placement</h3>
+    <pre>&lt;script src="Luc.js"&gt;&lt;/script&gt;  &lt;!-- placed at end of &lt;body&gt; --&gt;</pre>
+    <p>Placing the script tag at the bottom of <code>&lt;body&gt;</code> ensures the entire DOM is parsed before JS runs — preventing null-reference errors on elements that don't exist yet. No <code>defer</code> or <code>async</code> attribute is needed here.</p>
+
+    <h3>Event Handling Pattern</h3>
+    <p>Interactions use inline <code>onclick</code> attributes rather than <code>addEventListener()</code>. This is the older pattern — perfectly functional for a small project, but it couples behavior directly to markup and makes unit testing harder at scale.</p>
+  </section>
+
+  <hr>
+
+  <!-- CSS -->
+  <section id="css">
+    <div class="section-label">03 — CSS</div>
+    <h2>Styling &amp; Layout</h2>
+    <p>The stylesheet uses no utility framework — everything is hand-crafted with modern CSS features for a fluid, game-accurate layout.</p>
+
+    <h3>Responsive Sizing with clamp()</h3>
+    <p>All sprite sizes, font sizes, and padding use <code>clamp(min, preferred, max)</code> to scale fluidly between screen sizes:</p>
+    <pre>/* Sprite scales between 250px and 500px, targeting 35% of viewport width */
+width: clamp(250px, 35vw, 500px);
+
+/* Font scales between 9px and 12px */
+font-size: clamp(9px, 1vw, 12px);</pre>
+
+    <h3>Battlefield Background</h3>
+    <p>The battle scene background is implemented as a CSS <code>::before</code> pseudo-element on <code>.battle-container</code> — keeping the HTML clean. It covers only the top 80vh to leave room for the textbox:</p>
+    <pre>.battle-container::before {
+  content: '';
+  position: absolute;
+  height: 80vh;      /* stops before textbox */
+  background-image: url('...');
+  background-size: cover;
+  z-index: 0;
+}</pre>
+
+    <h3>HP Bar Color Transitions</h3>
+    <p>HP bars use CSS <code>transition</code> on both <code>width</code> and <code>background</code> so the fill and color change animate smoothly when damage is applied:</p>
+    <pre>.hp-fill {
+  transition: width 0.3s ease, background 0.3s ease;
+}</pre>
+    <p>The JavaScript sets the background colour dynamically based on percentage thresholds (green → orange → red), and CSS handles the animated transition between states.</p>
+
+    <h3>Pixel-Perfect Sprites</h3>
+    <pre>image-rendering: pixelated;</pre>
+    <p>This single property prevents browsers from smoothing the low-resolution sprites — preserving the crunchy Game Boy aesthetic instead of applying bilinear interpolation.</p>
+
+    <h3>Flexbox Scroll in the Pokédex</h3>
+    <p>The Pokédex picker modal uses <code>display: flex; flex-direction: column</code> with <code>flex: 1; min-height: 0</code> on the grid to allow the inner grid to scroll independently while the header and buttons stay pinned.</p>
+
+    <div class="callout callout-info">
+      The CSS contains a dead <code>.menu</code> class (from an earlier version) that is never applied in the final HTML. The live battle menu uses <code>.battle-menu</code> and <code>.move-grid</code> instead.
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- JAVASCRIPT -->
+  <section id="js">
+    <div class="section-label">04 — JavaScript</div>
+    <h2>Logic &amp; Behaviour</h2>
+
+    <h3>State Model</h3>
+    <p>The entire game state lives in two module-level variables. There is no state management library:</p>
+    <pre>let player;   // Pokémon object: { name, hp, maxHp, attack, defense,
+              //   specialAttack, speed, moves[], sprite, spriteBack }
+let enemy;    // same shape</pre>
+
+    <h3>Function Reference</h3>
+
+    <div class="fn-block">
+      <div class="fn-header">
+        <span class="fn-name">getPokemon(name)</span>
+        <span class="fn-type fn-async">async</span>
+      </div>
+      <div class="fn-body">
+        Fetches base stats from <code>pokeapi.co/api/v2/pokemon/:name</code>, then fires <strong>4 additional parallel requests</strong> via <code>Promise.all()</code> to resolve move data (power, accuracy, damage class, type). Defaults to <code>power: 35, accuracy: 100</code> for any move with null values.
+      </div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">
+        <span class="fn-name">calculateDamage(attacker, defender, move)</span>
+        <span class="fn-type fn-sync">sync</span>
+      </div>
+      <div class="fn-body">
+        Implements the <strong>Gen 3 damage formula</strong> at level 50. Uses <code>attacker.specialAttack</code> for special moves and <code>attacker.attack</code> for physical. Applies an 85–100% random roll.
+      </div>
+    </div>
+
+    <h3>Damage Formula (Gen 3)</h3>
+    <div class="formula">
+      base = (((2 × level / 5 + 2) × power × atkStat / defStat) / 50) + 2<br>
+      <span class="comment">// then multiply by a random value in [0.85, 1.00]</span><br>
+      damage = floor(base × random)
+    </div>
+    <p>At level 50, the formula is faithful to the actual Game Boy games. Note that type effectiveness is <em>not</em> implemented — a meaningful extension opportunity.</p>
+
+    <div class="fn-block">
+      <div class="fn-header">
+        <span class="fn-name">useMove(moveIndex)</span>
+        <span class="fn-type fn-async">async</span>
+      </div>
+      <div class="fn-body">
+        Handles a full turn: accuracy roll → damage calculation → HP clamp → enemy AI (random move) → UI update → faint check. Buttons are disabled at turn start and re-enabled only if neither Pokémon has fainted.
+      </div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">
+        <span class="fn-name">loadPokedex()</span>
+        <span class="fn-type fn-async">async</span>
+      </div>
+      <div class="fn-body">
+        Lazily fetches all 1025 Pokémon from the PokéAPI list endpoint — only called once (guarded by <code>allPokemon.length > 0</code>). Sprites are constructed from a GitHub CDN URL using the Pokémon's index, avoiding additional API calls.
+      </div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">
+        <span class="fn-name">run()</span>
+        <span class="fn-type fn-sync">sync</span>
+      </div>
+      <div class="fn-body">
+        Plays an embedded base64-encoded demon scream audio clip via the Web Audio API (<code>new Audio("data:audio/mp3;base64,...")</code>) and shows the full-screen meme overlay. The audio data is bundled directly in the JS file — no external asset needed.
+      </div>
+    </div>
+
+    <h3>Turn Order</h3>
+    <div class="flow">
+      <div class="flow-node active">Player picks move</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">Accuracy check</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">Damage to enemy</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">Enemy AI picks random move</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">Damage to player</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node ui">UI update</div>
+    </div>
+
+    <div class="callout callout-info">
+      Speed stat is fetched and displayed but <strong>not used</strong> to determine turn order. In the real games, the faster Pokémon moves first. This is an easy enhancement — compare <code>player.speed</code> vs <code>enemy.speed</code> before deciding who attacks first.
+    </div>
+
+    <h3>Pokédex Picker — Smart Auto-Switch</h3>
+    <p>When you click a Pokémon while the "player" slot is being selected, the picker automatically switches the active selection to "enemy" if that slot is still empty (and vice versa) — reducing the number of clicks needed to set up a battle.</p>
+    <pre>if (selectingFor === 'player' &amp;&amp; !pickerSelections.enemy) {
+  selectingFor = 'enemy';
+  updateSelectingForUI();
+}</pre>
+  </section>
+
+  <hr>
+
+  <!-- TRADE-OFFS -->
+  <section id="tradeoffs">
+    <div class="section-label">05 — Analysis</div>
+    <h2>Trade-offs &amp; Improvements</h2>
+
+    <h3>What Works Well</h3>
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">✅</span>
+        <div class="card-title">Live Data</div>
+        <p>All 1025+ Pokémon with real stats and moves pulled from PokéAPI — no hardcoded data to maintain.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">✅</span>
+        <div class="card-title">Faithful Formula</div>
+        <p>Gen 3 damage formula at level 50. Consistent with the actual Game Boy mechanics.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">✅</span>
+        <div class="card-title">Zero Dependencies</div>
+        <p>No npm, no build step, no framework. Open the HTML file and it works.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">✅</span>
+        <div class="card-title">Pixel Rendering</div>
+        <p><code>image-rendering: pixelated</code> preserves the retro sprite aesthetic on all screen densities.</p>
+      </div>
+    </div>
+
+    <h3>Known Gaps</h3>
+
+    <div class="callout callout-warn">
+      <strong>No viewport meta tag.</strong> Add <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code> for mobile support.
+    </div>
+    <div class="callout callout-warn">
+      <strong>Speed stat ignored.</strong> Turn order is always player-first regardless of speed. Compare <code>player.speed</code> vs <code>enemy.speed</code> to fix.
+    </div>
+    <div class="callout callout-warn">
+      <strong>No type effectiveness.</strong> A fire move deals the same damage to a water or grass Pokémon. The type data is already fetched — applying the standard 2×/0.5× multiplier is straightforward.
+    </div>
+    <div class="callout callout-warn">
+      <strong>No error boundary for offline use.</strong> If PokéAPI is unreachable the battle silently stalls. A timeout + user-facing error message would improve resilience.
+    </div>
+    <div class="callout callout-info">
+      <strong>Hotlinked assets.</strong> The run overlay image is loaded from Pinterest and the battlefield background from Reddit. Both could break at any time — self-hosting is more reliable.
+    </div>
+    <div class="callout callout-tip">
+      <strong>Accessibility opportunity.</strong> No ARIA roles, labels, or keyboard navigation. The native <code>&lt;dialog&gt;</code> element would give focus trapping in the Pokédex picker for free.
+    </div>
+
+    <h3>Suggested Enhancements</h3>
+    <pre>// 1. Speed-based turn order
+const playerGoesFirst = player.speed >= enemy.speed;
+
+// 2. Type effectiveness multiplier
+const multiplier = getTypeMultiplier(move.type, enemy.primaryType);
+const damage = Math.floor(base * random * multiplier);
+
+// 3. Async error handling wrapper
+async function safeFetch(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
+  return res.json();
+}</pre>
+  </section>
+
+</main>
+
+<footer>
+  Built with <span>♥</span> and <span>Pokémon</span> — Documentation generated for Pokémon Battle Simulator (poke.html · style.css · Luc.js)
+</footer>
+
+<script src="doc.js"></script>
+</body>
+</html>
